@@ -1,4 +1,4 @@
-# Delete Workflow Runs v2.1.0
+# Delete Workflow Runs v2.1.1
 
 A GitHub Action to delete workflow runs in a repository. This Action uses JavaScript and interacts with the GitHub API to manage workflow runs efficiently.
 
@@ -9,7 +9,7 @@ A GitHub Action to delete workflow runs in a repository. This Action uses JavaSc
 - Deletes orphan workflow runs (runs for deleted workflows).
 - Supports filtering by workflow name, filename, state, or run conclusion.
 - Includes a dry-run mode to simulate deletions without making changes.
-- Skips runs linked to active branches or pull requests (optional).
+- Skips runs linked to active branches (excluding the default branch) or open pull requests (optional).
 - Optimized to avoid uploading `node_modules` by bundling code with `@vercel/ncc`.
 
 ## Inputs (summary)
@@ -42,7 +42,17 @@ Notes:
 
 The token used must allow the Action to list and delete workflow runs. Recommended permission set for the GitHub App/Token used:
 - actions: write
-- contents: read
+- contents: read (required when `check_branch_existence: true`, to list branches and read the default branch)
+- pull-requests: read (required when `check_pullrequest_exist: true`, to check whether linked pull requests are open)
+
+## Outputs
+
+| Output | Description |
+|---|---|
+| `deleted_count` | Number of workflow runs actually deleted (stays `0` in dry-run mode) |
+| `skipped_count` | Number of runs skipped in dry-run mode (simulated deletions) |
+| `failed_count` | Number of runs that failed to delete, plus workflows that failed to process |
+| `retained_count` | Number of runs retained by the retention policy (regular workflows only; orphan runs are never retained) |
 
 Using `${{ github.token }}` in workflows is recommended for the current repository. For cross-repository operations or if you need broader scope, use a Personal Access Token (PAT) with `repo` scope and appropriate permissions.
 
